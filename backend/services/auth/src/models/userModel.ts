@@ -63,7 +63,7 @@ const userSchema = new mongoose.Schema<IUser>({
         index: true
     },
     partnerProfile: {
-        slug: { type: String, unique: true },
+        slug: { type: String, unique: true, sparse: true },
         bio: { type: String,default: "" },
         website: { type: String,default: "" },
         socialLinks: {

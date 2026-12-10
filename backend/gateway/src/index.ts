@@ -2,10 +2,17 @@ import express from 'express';
 import dotenv from "dotenv"
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan'
+import cors from "cors"
 import proxy from 'express-http-proxy';
+import { isAuth } from './middleware/isAuth.js';
+import { getCurrentUser } from './controller/userController.js';
 dotenv.config()
 
 const app = express()
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true
+}))
 
 app.use(express.json())
 app.use(cookieParser())
@@ -13,7 +20,9 @@ app.use(morgan('dev'))
 
 const PORT  = process.env.PORT || 8000
 
-app.use('api/auth', proxy(process.env.AUTH_SERVICE_URL as string))
+app.get("/api/me", isAuth, getCurrentUser)
+
+app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL as string))
 
 app.listen(PORT,() => {
     console.log(`Gateway server is running on ${PORT}`)

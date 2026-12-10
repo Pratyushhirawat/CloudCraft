@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { getAuth } from "firebase-admin/auth";
 import { app } from "../config/firebase.js";
 import User from "../models/userModel.js";
+import crypto from "crypto";
 import redis from "../../../../shared/redis/redis.js"
 
 export const login = async (req:Request, res: Response) => {
@@ -22,7 +23,7 @@ export const login = async (req:Request, res: Response) => {
 
         const sessionId = crypto.randomUUID();
 
-        await redis.set(`session: ${sessionId}`, JSON.stringify({
+        await redis.set(`session:${sessionId}`, JSON.stringify({
             userId: user._id,
             name: user.name,
             email: user.email,
@@ -37,9 +38,10 @@ export const login = async (req:Request, res: Response) => {
 
         return res.status(201).json({ success: true, user })
 
-    } catch (error) {
+    }  catch (error) {
+        console.log("LOGIN ERROR:", error)
         return res.status(500).json({ success: false, message: "Login failed" })
-    }
+}
 }
 
 
@@ -59,6 +61,7 @@ export const logout = async (req:Request, res: Response) => {
 
         return res.status(200).json({success: true, message: "Logout Successfully"})
     } catch (error) {
-        return res.status(500).json({ success: false, message: "Logout failed" })
+        console.log("Logout error:", error)
+        return res.status(500).json({ success: false, message: "Login failed" })
     }
 }
