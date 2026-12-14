@@ -6,6 +6,7 @@ import cors from "cors"
 import proxy from 'express-http-proxy';
 import { isAuth } from './middleware/isAuth.js';
 import { getCurrentUser } from './controller/userController.js';
+import { proxyWithHeader } from './config/proxyWithHeader.js';
 dotenv.config()
 
 const app = express()
@@ -23,6 +24,7 @@ const PORT  = process.env.PORT || 8000
 app.get("/api/me", isAuth, getCurrentUser)
 
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL as string))
+app.use('/api/product',isAuth, proxyWithHeader(process.env.PRODUCT_SERVICE_URL as string))
 
 app.listen(PORT,() => {
     console.log(`Gateway server is running on ${PORT}`)

@@ -175,16 +175,16 @@ export const updatePartner = async (req:Request,res:Response) => {
         currentProfile.website ?? "",
 
         socialLinks: {
-          youtube: newPartnerProfile.socialLinks?.youtube.trim() ??
+          youtube: newPartnerProfile.socialLinks?.youtube?.trim() ??
           currentSocialLinks?.youtube ?? "",
 
-          instagram: newPartnerProfile.socialLinks?.instagram.trim() ??
+          instagram: newPartnerProfile.socialLinks?.instagram?.trim() ??
           currentSocialLinks?.instagram ?? "",
 
-          linkedin: newPartnerProfile.socialLinks?.linkedin.trim() ??
+          linkedin: newPartnerProfile.socialLinks?.linkedin?.trim() ??
           currentSocialLinks?.linkedin ?? "",
 
-          github: newPartnerProfile.socialLinks?.github.trim() ??
+          github: newPartnerProfile.socialLinks?.github?.trim() ??
           currentSocialLinks?.github ?? "",
         }
       }
