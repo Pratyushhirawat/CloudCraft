@@ -4,7 +4,7 @@ import User from "../models/userModel.js";
 
 export const getPartner = async (req: Request, res: Response) => {
   try {
-    const sessionId  = req.cookies?.session;
+    const sessionId = req.cookies?.session;
 
     if (!sessionId) {
       return res.status(401).json({
@@ -41,11 +41,11 @@ export const getPartner = async (req: Request, res: Response) => {
       return res.status(200).json({
         success: true,
         data: "Cached",
-        partner
+        partner,
       });
     }
 
-    const partner = await User.findById( userId );
+    const partner = await User.findById(userId);
 
     if (!partner) {
       return res.status(401).json({
@@ -68,16 +68,15 @@ export const getPartner = async (req: Request, res: Response) => {
     });
   } catch (error) {
     return res.status(500).json({
-        success: false,
-        message: "Failed to fetch partner profile"
-    })
+      success: false,
+      message: "Failed to fetch partner profile",
+    });
   }
 };
 
-
-export const updatePartner = async (req:Request,res:Response) => {
+export const updatePartner = async (req: Request, res: Response) => {
   try {
-    const sessionId  = req.cookies?.session;
+    const sessionId = req.cookies?.session;
 
     if (!sessionId) {
       return res.status(401).json({
@@ -108,7 +107,7 @@ export const updatePartner = async (req:Request,res:Response) => {
 
     // Find User
 
-    const partner = await User.findById(userId)
+    const partner = await User.findById(userId);
     if (!partner) {
       return res.status(401).json({
         success: false,
@@ -116,14 +115,14 @@ export const updatePartner = async (req:Request,res:Response) => {
       });
     }
 
-    const {name, newPartnerProfile, newPaymentDetails} = req.body;
+    const { name, newPartnerProfile, newPaymentDetails } = req.body;
 
     if (name !== undefined) {
-      partner.name = name.trim()
+      partner.name = name.trim();
     }
 
     if (newPartnerProfile) {
-      const currentProfile = partner.partnerProfile
+      const currentProfile = partner.partnerProfile;
 
       const currentSlug = partner?.partnerProfile?.slug?.trim() || "";
 
@@ -134,120 +133,164 @@ export const updatePartner = async (req:Request,res:Response) => {
           return res.status(409).json({
             success: false,
             field: "slug",
-            message: "Profile slug cannot be changed once created."
-          })
+            message: "Profile slug cannot be changed once created.",
+          });
         }
-      }else {
+      } else {
         if (!newSlug) {
           return res.status(400).json({
             success: false,
             field: "slug",
-            message: "Profile Slug is required"
-          })
+            message: "Profile Slug is required",
+          });
         }
 
         const existingPartner = await User.findOne({
-          "partnerProfile.slug":newSlug,
+          "partnerProfile.slug": newSlug,
           _id: {
-            $ne: partner._id
-          }
-
-        })
+            $ne: partner._id,
+          },
+        });
 
         if (existingPartner) {
           return res.status(409).json({
             success: false,
             field: "slug",
-            message: "This profile slug is already taken."
-          })
+            message: "This profile slug is already taken.",
+          });
         }
       }
 
-      const currentSocialLinks = currentProfile.socialLinks
+      const currentSocialLinks = currentProfile.socialLinks;
 
       partner.partnerProfile = {
         slug: currentSlug || newSlug || "",
 
-        bio: newPartnerProfile.bio?.trim() ?? 
-        currentProfile.bio ?? "",
+        bio: newPartnerProfile.bio?.trim() ?? currentProfile.bio ?? "",
 
-        website: newPartnerProfile.website?.trim() ??
-        currentProfile.website ?? "",
+        website:
+          newPartnerProfile.website?.trim() ?? currentProfile.website ?? "",
 
         socialLinks: {
-          youtube: newPartnerProfile.socialLinks?.youtube?.trim() ??
-          currentSocialLinks?.youtube ?? "",
+          youtube:
+            newPartnerProfile.socialLinks?.youtube?.trim() ??
+            currentSocialLinks?.youtube ??
+            "",
 
-          instagram: newPartnerProfile.socialLinks?.instagram?.trim() ??
-          currentSocialLinks?.instagram ?? "",
+          instagram:
+            newPartnerProfile.socialLinks?.instagram?.trim() ??
+            currentSocialLinks?.instagram ??
+            "",
 
-          linkedin: newPartnerProfile.socialLinks?.linkedin?.trim() ??
-          currentSocialLinks?.linkedin ?? "",
+          linkedin:
+            newPartnerProfile.socialLinks?.linkedin?.trim() ??
+            currentSocialLinks?.linkedin ??
+            "",
 
-          github: newPartnerProfile.socialLinks?.github?.trim() ??
-          currentSocialLinks?.github ?? "",
-        }
-      }
+          github:
+            newPartnerProfile.socialLinks?.github?.trim() ??
+            currentSocialLinks?.github ??
+            "",
+        },
+      };
     }
 
     if (newPaymentDetails) {
-      const currentPayment = partner.paymentDetails
+      const currentPayment = partner.paymentDetails;
 
       partner.paymentDetails = {
-        method: newPaymentDetails.method ??
-        currentPayment.method ?? "upi",
+        method: newPaymentDetails.method ?? currentPayment.method ?? "upi",
 
-        upiId: newPaymentDetails.upiId ?? 
-        currentPayment.upiId ?? "",
+        upiId: newPaymentDetails.upiId ?? currentPayment.upiId ?? "",
 
-        accountHolderName: newPaymentDetails.accountHolderName ??
-        currentPayment.accountHolderName ?? "",
+        accountHolderName:
+          newPaymentDetails.accountHolderName ??
+          currentPayment.accountHolderName ??
+          "",
 
-        accountNumber: newPaymentDetails.accountNumber ??
-        currentPayment.accountNumber ?? "",
-        
-        ifscCode: newPaymentDetails.ifscCode ??
-        currentPayment.ifscCode ?? "",
-      }
+        accountNumber:
+          newPaymentDetails.accountNumber ?? currentPayment.accountNumber ?? "",
+
+        ifscCode: newPaymentDetails.ifscCode ?? currentPayment.ifscCode ?? "",
+      };
     }
 
-    await partner.save()
+    await partner.save();
 
     const updatedSession = {
       userId: partner._id,
       name: partner.name,
       email: partner.email,
-      role: partner.role
-    }
-    await redis.set(`session:${sessionId}`, 
-      JSON.stringify(updatedSession), "EX",
-      7*24*60*60
-    )
+      role: partner.role,
+    };
+    await redis.set(
+      `session:${sessionId}`,
+      JSON.stringify(updatedSession),
+      "EX",
+      7 * 24 * 60 * 60,
+    );
 
     const updatedPartner = partner.toObject();
 
-    await redis.set(`partner:${partner._id}` ,
-      JSON.stringify(updatedPartner)
-    )
+    await redis.set(`partner:${partner._id}`, JSON.stringify(updatedPartner));
+
+    await redis.del("public:partners")
+
 
     return res.status(200).json({
       success: true,
       message: "Partner profile updated successfully",
-      partner: updatedPartner
-    })
-
-  } catch (error:any) {
+      partner: updatedPartner,
+    });
+  } catch (error: any) {
     if (error?.code === 11000) {
       return res.status(409).json({
-            success: false,
-            field: "slug",
-            message: "This profile slug is already taken."
-          })
+        success: false,
+        field: "slug",
+        message: "This profile slug is already taken.",
+      });
     }
 
     return res.status(500).json({
       success: false,
-      message: "Failed to update partner profile"
-    })
+      message: "Failed to update partner profile",
+    });
   }
-}
+};
+
+export const getAllPublicPartner = async (req: Request, res: Response) => {
+  try {
+    const cachedPartner = await redis.get("public:partners");
+
+    if (cachedPartner) {
+      const partners = JSON.parse(cachedPartner);
+      return res.status(200).json({
+        success: true,
+        partners,
+        source: "redis",
+      });
+    }
+
+    const partners = await User.find({
+      role: "partner",
+      "partnerProfile.slug": {
+        $exists: true,
+        $ne: "",
+      },
+    });
+
+    await redis.set("public:partners", JSON.stringify(partners), "EX", 60 * 10);
+    return res.status(200).json({
+      success: true,
+      partners,
+      source: "mongodb",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch partners.S",
+    });
+  }
+};
+
+

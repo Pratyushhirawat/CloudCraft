@@ -25,6 +25,7 @@ app.get("/api/me", isAuth, getCurrentUser)
 
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL as string))
 app.use('/api/product',isAuth, proxyWithHeader(process.env.PRODUCT_SERVICE_URL as string))
+app.use('/api/public-product',isAuth, proxyWithHeader(process.env.PRODUCT_SERVICE_URL as string))
 
 app.listen(PORT,() => {
     console.log(`Gateway server is running on ${PORT}`)

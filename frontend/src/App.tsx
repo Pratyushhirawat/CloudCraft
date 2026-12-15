@@ -6,6 +6,9 @@ import type { RootState } from "./redux/store"
 import Admin from "./pages/Admin"
 import Partner from "./pages/Partner"
 import { Toaster } from "./components/ui/sonner"
+import { getAllPublicData } from "./hooks/useGetAllPublicData"
+import PublicPartner from "./pages/PublicPartner"
+import PublicProduct from "./pages/PublicProduct"
 
 interface IPartnerProfile {
     slug?:string,
@@ -53,6 +56,8 @@ export interface IAdmin {
 function App() {
   getCurrentUser()
 
+  getAllPublicData()
+
   const {user, loading} = useSelector((state:RootState) => state.user);
 
   if (loading) {
@@ -81,6 +86,9 @@ function App() {
         : (<Navigate to="/" replace />)
 
       } />
+
+      <Route path="/partner/:slug" element={<PublicPartner />} />
+      <Route path="/product/:slug" element={<PublicProduct />} />
     </Routes>
     </>
   )

@@ -9,6 +9,7 @@ import { Textarea } from "../ui/textarea";
 import { FaGithub, FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Badge } from "../ui/badge";
+import { useNavigate } from "react-router-dom";
 
 interface profilePanelProps {
   partner: IUser;
@@ -26,6 +27,8 @@ function Profile({
   saving = false,
 }: profilePanelProps) {
   const [form, setForm] = useState<IUser>(partner);
+
+  const navigate = useNavigate()
 
   const updatedUser = (key: "name", value: string) => {
     setForm((prev) => ({
@@ -91,7 +94,7 @@ function Profile({
         </div>
 
         {partner?.partnerProfile?.slug && (
-          <Button variant="outline" className="shrink-0">
+          <Button onClick={()=>navigate(`/partner/${partner.partnerProfile.slug}`)} variant="outline" className="shrink-0">
             <ExternalLink className="mr-2 w-4 h-4" />
             View Public Profile
           </Button>
