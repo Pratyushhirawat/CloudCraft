@@ -6,7 +6,7 @@ import type { RootState } from "./redux/store"
 import Admin from "./pages/Admin"
 import Partner from "./pages/Partner"
 import { Toaster } from "./components/ui/sonner"
-import { getAllPublicData } from "./hooks/useGetAllPublicData"
+import { useGetAllPublicData  } from "./hooks/useGetAllPublicData"
 import PublicPartner from "./pages/PublicPartner"
 import PublicProduct from "./pages/PublicProduct"
 
@@ -56,7 +56,7 @@ export interface IAdmin {
 function App() {
   getCurrentUser()
 
-  getAllPublicData()
+  useGetAllPublicData ()
 
   const {user, loading} = useSelector((state:RootState) => state.user);
 

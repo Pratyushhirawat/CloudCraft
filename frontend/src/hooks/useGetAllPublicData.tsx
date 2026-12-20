@@ -5,13 +5,13 @@ import api from "@/utils/axios"
 import { useEffect } from "react"
 import { useDispatch } from "react-redux"
 
-export const getAllPublicData = async () => {
+export const useGetAllPublicData = () => {
     const dispatch = useDispatch<AppDispatch>()
-    useEffect(()=>{
 
+    useEffect(() => {
         const getAllPartners = async () => {
             try {
-                const response = await api.get("/api/auth/partner")
+                const response = await api.get("/api/auth/partner/all")
                 if (response.data.success) {
                     dispatch(setAllPublicPartner(response.data.partners ?? []))
                 }
@@ -30,12 +30,10 @@ export const getAllPublicData = async () => {
             } catch (error) {
                 console.log(error)
                 dispatch(setAllPublicProducts([]))
-                
             }
         }
 
         getAllPartners()
         getAllProducts()
-
-    },[])
+    }, [dispatch])
 }

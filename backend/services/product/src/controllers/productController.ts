@@ -173,7 +173,7 @@ export const deleteProduct = async (req: Request, res: Response) => {
 
         await redis.del(`product:${partnerId}`)
 
-            await redis.del("public:products")
+        await redis.del("public:products")
 
         if (!product) {
             return res.status(404).json({
