@@ -37,6 +37,37 @@ function Admin() {
         toast.error("Failed to update partner status")
       }
     }
+
+    const payToPartner = async (partner:IUser) => {
+      try {
+        if (!partner._id) {
+          toast.error("Partner ID not found");
+          return;
+        }
+
+        const response = await api.post("/api/order/pay", {
+          partnerId: partner._id,
+          partnerName: partner.name,
+          partnerEmail: partner.email,
+          amount: partner.totalRevenue
+        })
+
+        if (response.data.success) {
+          const resetRevenue = await api.get(`/api/auth/partner/${partner._id}/reset-revenue`)
+
+          if (resetRevenue.data.success) {
+            const updatedPartner = resetRevenue.data.partner
+
+          dispatch(setAllPublicPartner(allPublicPartners.map((item) => item._id === updatedPartner._id ? {...item, totalRevenue: updatedPartner.totalRevenue} : item )))
+          }
+        }
+
+        toast.success("Partner payment completed successfully")
+      } catch (error) {
+        console.log(error)
+        toast.error("Failed to process partner revenue")
+      }
+    }
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="border-b bg-white">
@@ -67,7 +98,9 @@ function Admin() {
           products={allPublicProduct}
           admin={admin}
           onTogglePartner={handleToggleStatus} />)
-        : (<PaytoPartner />)
+        : (<PaytoPartner
+          partners={allPublicPartners}
+          onPaymnetSuccess={payToPartner} />)
       }
     </div>
   )

@@ -4,6 +4,8 @@ import { connectDB } from './config/db.js';
 import { orderRouter } from './routes/orderRoute.js';
 dotenv.config()
 
+import './config/worker.js'
+
 const app = express()
 
 app.use(express.json())

@@ -7,6 +7,7 @@ import proxy from 'express-http-proxy';
 import { isAuth } from './middleware/isAuth.js';
 import { getCurrentUser } from './controller/userController.js';
 import { proxyWithHeader } from './config/proxyWithHeader.js';
+import { rateLimitng } from './middleware/rateLimiting.js';
 dotenv.config()
 
 const app = express()
@@ -18,6 +19,8 @@ app.use(cors({
 app.use(express.json())
 app.use(cookieParser())
 app.use(morgan('dev'))
+
+app.use(rateLimitng)
 
 const PORT  = process.env.PORT || 8000
 

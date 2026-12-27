@@ -3,6 +3,8 @@ import { razorpay } from "../config/razorpay.js";
 import Order from "../models/orderModel.js";
 import { createHmac } from "crypto";
 import redis from "../../../../shared/redis/redis.js"
+import PartnerPayment from "../models/partnerPaymentModel.js";
+import { emailQueue } from "../config/queue.js";
 
 export const createOrder = async (req:Request, res: Response) => {
     try {
@@ -108,6 +110,7 @@ export const verifyPayment = async (req:Request, res: Response) => {
         if (generatedSignature !== razorpay_signature) {
             order.paymentStatus = "failed"
             await order.save()
+            // await redis.del("orders:all")
 
             return res.status(400).json({
                 success: false,
@@ -119,6 +122,14 @@ export const verifyPayment = async (req:Request, res: Response) => {
         order.razorpayPaymentId = razorpay_payment_id
         order.razorpaySignature = razorpay_signature
         await order.save()
+
+        await emailQueue.add("payment-success", {
+            customerName: order.customerName,
+            customerEmail: order.customerEmail,
+            partnerEmail: order.partnerEmail,
+            productTitle: order.productTitle,
+            amount: order.productPrice,
+        })
 
         return res.status(200).json({
             success: true,
@@ -164,6 +175,93 @@ export const getAllOrder = async (req:Request, res: Response) => {
         return res.status(500).json({
             success: false,
             message: "Failed to fetch orders"
+        })
+    }
+}
+
+export const payPartner = async (req:Request, res: Response) => {
+    try {
+        const {
+            partnerId,
+            partnerName,
+            partnerEmail,
+            amount
+        } = req.body;
+
+        if (!partnerId || !partnerName || !partnerEmail || !amount) {
+            return res.status(401).json({
+                success: false,
+                message: "Partner details are required"
+            })
+        }
+
+        if (amount < 10000) {
+            return res.status(400).json({
+                success: false,
+                message: "Partner is not eligible for payment",
+                amount
+            })
+        }
+
+        const payment = await PartnerPayment.create({
+            partnerId,
+            partnerName,
+            partnerEmail,
+            amount,
+            status:"success"
+        })
+
+        await redis.del("partnerPayments:all")
+
+        await emailQueue.add("partner-payment", {
+            partnerName,
+            partnerEmail,
+            amount,
+            paymentId: payment._id.toString(),
+            adminEmail: process.env.USER_EMAIL
+        })
+
+        return res.status(200).json({
+            success: true,
+            message: "Partner payment processed successfully",
+            payment
+        })
+    } catch (error) {
+        console.log("Pay Partner Error: ",error)
+        return res.status(500).json({
+            success: false,
+            message: "Failed to process partner payment"
+        })
+    }
+}
+
+export const getAllPartnerPayments =  async (req:Request, res: Response) => {
+    try {
+
+        const cachedData = await redis.get("partnerPayments:all")
+
+        if(cachedData){
+            return res.status(200).json({
+                success: true,
+                message: "redis",
+                partnerPayments: JSON.parse(cachedData)
+            })
+        }
+
+        const partnerPayments = await PartnerPayment.find().sort({createdAt: -1})
+
+        await redis.set("partnerPayments:all", JSON.stringify(partnerPayments), "EX", 600)
+
+        return res.status(200).json({
+            success: true,
+            message: "database",
+            partnerPayments
+        })
+    } catch (error) {
+        console.log("Get all partner payments error: ", error)
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch partner payments"
         })
     }
 }
