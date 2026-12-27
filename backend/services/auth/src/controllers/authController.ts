@@ -30,9 +30,9 @@ export const login = async (req:Request, res: Response) => {
             role: user.role
         }),"EX",7*24*60*60)
         res.cookie("session", sessionId, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
+            httpOnly: false,
+            secure: true,
+            sameSite: "none",
             maxAge: 1000*60*60*24*7
         })
 
@@ -54,9 +54,9 @@ export const logout = async (req:Request, res: Response) => {
         }
 
         res.clearCookie("session", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict"
+            httpOnly: false,
+            secure: true,
+            sameSite: "none",
         })
 
         return res.status(200).json({success: true, message: "Logout Successfully"})
